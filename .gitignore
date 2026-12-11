@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+logs/
+TestResults/
+coverage/
+.packages/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+tmp/
+out-tsc/
+
+# IDE & OS
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,41 @@
+name: LeaveEase CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  backend-build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore backend dependencies
+        run: dotnet restore LeaveEase.sln --configfile NuGet.Config
+      - name: Build backend
+        run: dotnet build LeaveEase.sln --configuration Release --no-restore
+      - name: Run xUnit tests
+        run: dotnet test LeaveEase.sln --configuration Release --no-build --verbosity normal
+
+  frontend-build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Build Angular app
+        run: npm run build -- --configuration production
+      - name: Run Angular Jasmine unit tests
+        run: npx ng test --watch=false --browsers=ChromeHeadless
